@@ -430,6 +430,44 @@ export function App() {
     }
   };
 
+  const documentActions = [
+    {
+      id: "save",
+      label: messages.saveDocfilly,
+      disabled: !isDocfilly || currentValues === null,
+      run: saveDocfillyDocument,
+    },
+    {
+      id: "export",
+      label: messages.exportRendered,
+      disabled: outputSource === null,
+      run: exportRenderedDocument,
+    },
+    {
+      id: "close",
+      label: messages.closeDocument,
+      disabled: document === null,
+      run: () => void closeDocument(),
+    },
+    ...(diagnostics.length > 0
+      ? [
+          {
+            id: "diagnostics",
+            label: messages.diagnostics(diagnostics.length),
+            disabled: false,
+            run: () => setOpenDialog("diagnostics"),
+          },
+        ]
+      : []),
+    {
+      id: "settings",
+      label: messages.settings,
+      disabled: false,
+      run: () => setOpenDialog("settings"),
+    },
+    { id: "help", label: messages.help, disabled: false, run: () => setOpenDialog("help") },
+  ];
+
   return (
     <div className="app-shell">
       <header ref={toolbarRef} className="toolbar">
@@ -447,53 +485,17 @@ export function App() {
             onValidationError={handleValidationError}
             messages={messages}
           />
-          <button
-            type="button"
-            className="toolbar-button secondary-action"
-            disabled={!isDocfilly || currentValues === null}
-            onClick={saveDocfillyDocument}
-          >
-            {messages.saveDocfilly}
-          </button>
-          <button
-            type="button"
-            className="toolbar-button secondary-action"
-            disabled={outputSource === null}
-            onClick={exportRenderedDocument}
-          >
-            {messages.exportRendered}
-          </button>
-          <button
-            type="button"
-            className="toolbar-button secondary-action"
-            disabled={document === null}
-            onClick={() => void closeDocument()}
-          >
-            {messages.closeDocument}
-          </button>
-          {diagnostics.length > 0 && (
+          {documentActions.map((action) => (
             <button
+              key={action.id}
               type="button"
-              className="toolbar-button diagnostic-action secondary-action"
-              onClick={() => setOpenDialog("diagnostics")}
+              className={`toolbar-button${action.id === "diagnostics" ? " diagnostic-action" : ""} secondary-action`}
+              disabled={action.disabled}
+              onClick={action.run}
             >
-              {messages.diagnostics(diagnostics.length)}
+              {action.label}
             </button>
-          )}
-          <button
-            type="button"
-            className="toolbar-button secondary-action"
-            onClick={() => setOpenDialog("settings")}
-          >
-            {messages.settings}
-          </button>
-          <button
-            type="button"
-            className="toolbar-button secondary-action"
-            onClick={() => setOpenDialog("help")}
-          >
-            {messages.help}
-          </button>
+          ))}
           <div ref={overflowRef} className="toolbar-overflow">
             <button
               ref={overflowButtonRef}
@@ -509,47 +511,16 @@ export function App() {
             </button>
             {isOverflowOpen && (
               <div id="toolbar-overflow-menu" className="toolbar-overflow__menu">
-                <button
-                  type="button"
-                  disabled={!isDocfilly || currentValues === null}
-                  onClick={() => runOverflowAction(saveDocfillyDocument)}
-                >
-                  {messages.saveDocfilly}
-                </button>
-                <button
-                  type="button"
-                  disabled={outputSource === null}
-                  onClick={() => runOverflowAction(exportRenderedDocument)}
-                >
-                  {messages.exportRendered}
-                </button>
-                <button
-                  type="button"
-                  disabled={document === null}
-                  onClick={() => runOverflowAction(() => void closeDocument())}
-                >
-                  {messages.closeDocument}
-                </button>
-                {diagnostics.length > 0 && (
+                {documentActions.map((action) => (
                   <button
+                    key={action.id}
                     type="button"
-                    onClick={() => runOverflowAction(() => setOpenDialog("diagnostics"))}
+                    disabled={action.disabled}
+                    onClick={() => runOverflowAction(action.run)}
                   >
-                    {messages.diagnostics(diagnostics.length)}
+                    {action.label}
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => runOverflowAction(() => setOpenDialog("settings"))}
-                >
-                  {messages.settings}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => runOverflowAction(() => setOpenDialog("help"))}
-                >
-                  {messages.help}
-                </button>
+                ))}
               </div>
             )}
           </div>

@@ -1,8 +1,6 @@
 import type { DocfillySourceType } from "docfilly";
 import { getSourceTypeForExtension, supportedFileDescription } from "./document-format";
 
-export { supportedFileDescription } from "./document-format";
-
 export interface LoadedDocument {
   name: string;
   source: string;

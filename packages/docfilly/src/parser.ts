@@ -243,7 +243,6 @@ export function parseDocfillyDocument(
   const variables: DocfillyVariable[] = [];
   const formItems: DocfillyFormItem[] = [];
   const diagnostics: DocfillyDiagnostic[] = split.diagnostic ? [split.diagnostic] : [];
-  const names = new Set<string>();
   const variableLines = new Map<string, number>();
 
   split.definitions.split("\n").forEach((rawRow, index) => {
@@ -262,7 +261,7 @@ export function parseDocfillyDocument(
     const variable = parsed.variable;
     if (!variable) return;
 
-    if (names.has(variable.name)) {
+    if (variableLines.has(variable.name)) {
       diagnostics.push({
         code: "duplicate-variable",
         severity: "warning",
@@ -276,7 +275,6 @@ export function parseDocfillyDocument(
       return;
     }
 
-    names.add(variable.name);
     variableLines.set(variable.name, lineNumber);
     variables.push(variable);
     formItems.push({ kind: "variable", variable });

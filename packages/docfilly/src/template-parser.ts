@@ -1,4 +1,5 @@
 import { diagnosticMessage } from "./messages";
+import { decodeField } from "./quoted-fields";
 import type { IfCondition, TemplateNode, TemplateToken } from "./template-types";
 import type { DocfillyDiagnostic, DocfillyVariable, SupportedLocale } from "./types";
 
@@ -18,29 +19,14 @@ export interface ParsedTemplate {
   readonly diagnostics: readonly DocfillyDiagnostic[];
 }
 
-export const MAX_IF_NESTING_DEPTH = 32;
+const MAX_IF_NESTING_DEPTH = 32;
 
 function decodeConditionLiteral(raw: string): string | undefined {
   const value = raw.trim();
   if (!value) return undefined;
   if (!value.includes('"')) return /^[^\s,=!]+$/u.test(value) ? value : undefined;
-  if (!value.startsWith('"')) return undefined;
-
-  let decoded = "";
-  for (let index = 1; index < value.length; index += 1) {
-    const character = value[index];
-    if (character !== '"') {
-      decoded += character;
-      continue;
-    }
-    if (value[index + 1] === '"') {
-      decoded += '"';
-      index += 1;
-      continue;
-    }
-    return value.slice(index + 1).trim() === "" ? decoded : undefined;
-  }
-  return undefined;
+  const decoded = decodeField(value);
+  return decoded.ok ? decoded.value : undefined;
 }
 
 function conditionDiagnostic(

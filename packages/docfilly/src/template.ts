@@ -1,11 +1,10 @@
-import { MAX_IF_NESTING_DEPTH, parseTemplate } from "./template-parser";
+import { parseTemplate } from "./template-parser";
 import { renderTemplate } from "./template-renderer";
 import { tokenizeTemplate } from "./template-tokenizer";
 import type { DiagnosticReporter, RenderObserver, ValueTransform } from "./template-types";
 import type { DocfillyDiagnostic, DocfillyVariable, SupportedLocale } from "./types";
 
 export { escapeHtml, interpolate } from "./template-interpolation";
-export { MAX_IF_NESTING_DEPTH };
 
 export interface CompiledTemplate {
   readonly diagnostics: readonly DocfillyDiagnostic[];
