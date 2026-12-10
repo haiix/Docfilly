@@ -1,13 +1,7 @@
 import { useCallback, useReducer } from "react";
+import type { DocfillyRenderState } from "@docfilly/react";
 import type { DocfillyDiagnostic } from "docfilly";
 import type { LoadedDocument } from "./document-file";
-
-export interface DocumentRenderResult {
-  outputSource: string;
-  values: ReadonlyMap<string, string>;
-  isDocfilly: boolean;
-  diagnostics: readonly DocfillyDiagnostic[];
-}
 
 export interface DocumentWorkspaceState {
   document: LoadedDocument | null;
@@ -24,7 +18,7 @@ type DocumentWorkspaceAction =
       document: LoadedDocument;
       initialValues?: ReadonlyMap<string, string>;
     }
-  | { type: "render"; result: DocumentRenderResult }
+  | { type: "render"; result: DocfillyRenderState }
   | { type: "change-values"; values: ReadonlyMap<string, string> }
   | { type: "prepare-locale-change" }
   | { type: "close" };
@@ -76,7 +70,7 @@ export function useDocumentWorkspace() {
     },
     [],
   );
-  const updateRender = useCallback((result: DocumentRenderResult): void => {
+  const updateRender = useCallback((result: DocfillyRenderState): void => {
     dispatch({ type: "render", result });
   }, []);
   const updateValues = useCallback((values: ReadonlyMap<string, string>): void => {

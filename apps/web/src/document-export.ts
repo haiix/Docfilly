@@ -11,6 +11,10 @@ export interface DocumentExport {
   fileName: string;
 }
 
+function documentBaseName(fileName: string): string {
+  return fileName.replace(/\.[^.]+$/u, "").trim() || "document";
+}
+
 /** Raised when Docfilly-format saving is requested for an ordinary document. */
 export class OrdinaryDocumentExportError extends Error {
   constructor() {
@@ -38,12 +42,10 @@ export function createDocfillyDocumentExport(
     originalExtension !== undefined && inputExtensions.includes(originalExtension)
       ? originalExtension
       : outputExtension;
-  const fileNameWithoutExtension = originalFileName.replace(/\.[^.]+$/u, "").trim();
-  const baseName = fileNameWithoutExtension || "document";
 
   return {
     blob: new Blob([updated.source], { type: mimeType }),
-    fileName: `${baseName}.${extension}`,
+    fileName: `${documentBaseName(originalFileName)}.${extension}`,
   };
 }
 
@@ -61,12 +63,10 @@ export function createDocumentExport(
   originalFileName: string,
 ): DocumentExport {
   const { outputExtension, mimeType } = getDocumentFormat(sourceType);
-  const fileNameWithoutExtension = originalFileName.replace(/\.[^.]+$/, "").trim();
-  const baseName = fileNameWithoutExtension || "document";
 
   return {
     blob: new Blob([source], { type: mimeType }),
-    fileName: `${baseName}-output.${outputExtension}`,
+    fileName: `${documentBaseName(originalFileName)}-output.${outputExtension}`,
   };
 }
 

@@ -169,10 +169,13 @@ describe("if directives", () => {
   });
 
   it.each([
+    "[[#if title = ]]",
     "[[#if title == Docfilly]]",
     "[[#if title = Doc filly]]",
     "[[#if title = unquoted,value]]",
     '[[#if title = "unclosed]]',
+    '[[#if title = "closed" trailing]]',
+    '[[#if title = unquoted"quote"]]',
   ])("preserves an unsupported condition: %s", (directive) => {
     const block = `${directive}\ncontent\n[[#endif]]`;
     const view = createDocfilly(`#!docfilly\ntitle = Docfilly\n---\n${block}`, "text");

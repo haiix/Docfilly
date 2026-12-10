@@ -5,23 +5,7 @@ import {
   createDocumentExport,
   OrdinaryDocumentExportError,
 } from "../src/document-export";
-
-function readBlob(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("The Blob could not be read as text."));
-      }
-    });
-    reader.addEventListener("error", () =>
-      reject(reader.error ?? new Error("Reading the Blob failed.")),
-    );
-    reader.readAsText(blob);
-  });
-}
+import { readBlob } from "./app-test-utils";
 
 describe("createDocumentExport", () => {
   it("creates a Markdown Blob and output file name from a Markdown document", async () => {

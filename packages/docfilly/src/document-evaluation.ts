@@ -101,10 +101,11 @@ export function evaluateDocument(
       undefined,
       input.copyCodeBlocks
         ? (text, origin) => {
-            text.split("\n").forEach((_line, index) => {
+            const lines = text.split("\n");
+            lines.forEach((_line, index) => {
               origins[renderedLine + index] = `${origin}:${index}`;
             });
-            renderedLine += text.split("\n").length - 1;
+            renderedLine += lines.length - 1;
           }
         : undefined,
     );

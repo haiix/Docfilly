@@ -2,7 +2,6 @@ import { forwardRef, useCallback, useImperativeHandle, useRef, type FormEvent } 
 import { DocfillyView, type DocfillyRenderState, type DocfillyViewHandle } from "@docfilly/react";
 import type { DocfillySourceType } from "docfilly";
 import type { WebLocale, WebMessages } from "./locale";
-import type { DocumentRenderResult } from "./use-document-workspace";
 
 export interface ViewerStatus {
   message: string;
@@ -16,7 +15,7 @@ interface DocumentViewerProps {
   locale: WebLocale;
   messages: WebMessages;
   onStatusChange: (status: ViewerStatus) => void;
-  onRenderStateChange: (result: DocumentRenderResult) => void;
+  onRenderStateChange: (result: DocfillyRenderState) => void;
   onValuesChange: (values: ReadonlyMap<string, string>) => void;
 }
 
@@ -60,24 +59,17 @@ export const DocumentViewer = forwardRef<DocumentViewerHandle, DocumentViewerPro
             message: messages.ordinaryDocument(formatName),
             isWarning: false,
           });
-          onValuesChange(state.values);
-          return;
-        }
-
-        const warningCount = state.diagnostics.length;
-        if (warningCount > 0) {
+        } else if (state.diagnostics.length > 0) {
           onStatusChange({
-            message: messages.loadedWithDiagnostics(state.values.size, warningCount),
+            message: messages.loadedWithDiagnostics(state.values.size, state.diagnostics.length),
             isWarning: false,
           });
-          onValuesChange(state.values);
-          return;
+        } else {
+          onStatusChange({
+            message: messages.loaded(state.values.size),
+            isWarning: false,
+          });
         }
-
-        onStatusChange({
-          message: messages.loaded(state.values.size),
-          isWarning: false,
-        });
         onValuesChange(state.values);
       },
       [onRenderStateChange, onStatusChange, onValuesChange, messages, sourceType],
