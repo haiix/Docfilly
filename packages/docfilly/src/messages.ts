@@ -1,5 +1,15 @@
 import type { SupportedLocale } from "./types";
 
+export const copyMessages = {
+  en: { idle: "Copy", busy: "Copying…", success: "Copied", failure: "Copy failed" },
+  ja: {
+    idle: "コピー",
+    busy: "コピー中…",
+    success: "コピーしました",
+    failure: "コピーできませんでした",
+  },
+} satisfies Record<SupportedLocale, Record<string, string>>;
+
 export interface DiagnosticMessageParams {
   "missing-delimiter": Record<string, never>;
   "invalid-quoting": { line: number };

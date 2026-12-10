@@ -273,12 +273,13 @@ type DocfillySourceType = "md" | "text";
 ```ts
 interface DocfillyOptions extends DocfillyLocaleOptions {
   syntaxHighlighting?: boolean;
+  copyCodeBlocks?: boolean;
   debounceMs?: number;
   initialValues?: ReadonlyMap<string, string>;
 }
 ```
 
-- `locale`: diagnostic language tag. `en` and `ja` are supported and regional tags are
+- `locale`: diagnostics and copy-control language tag. `en` and `ja` are supported and regional tags are
   normalized. If omitted, the browser language is used; outside a browser, English is used.
 - `debounceMs`: delay between form interaction and rendering; defaults to 200 milliseconds.
 - `syntaxHighlighting`: opt-in syntax highlighting for Markdown fenced code blocks; defaults
@@ -286,6 +287,8 @@ interface DocfillyOptions extends DocfillyLocaleOptions {
   to apply the token colors. The React adapter accepts the same option and reflects changes.
 - `initialValues`: a Map of variable names to serialized values for the initial view. The Map
   returned by the `values` getter can be passed directly to a later instance.
+- `copyCodeBlocks`: opt-in copy controls for Markdown fenced and indented code blocks;
+  defaults to `false`. Works independently of `syntaxHighlighting`.
 
 Enable highlighting with `createDocfilly(source, "md", { syntaxHighlighting: true })` or
 `<DocfillyView source={source} sourceType="md" options={{ syntaxHighlighting: true }} />`.
@@ -303,6 +306,31 @@ conversion fallbacks are not highlighted. Form values and conditions update the 
 preview, while `outputSource` and saved Markdown/Docfilly sources remain free of highlight markup.
 Colors follow the system theme or `data-docfilly-theme` overrides without reloading; code
 backgrounds use the existing stylesheet variables. Highlighting adds no header or copy button.
+
+#### Code-block copying
+
+Enable copying with `createDocfilly(source, "md", { copyCodeBlocks: true })`,
+`new Docfilly(source, "md", { copyCodeBlocks: true })`, or
+`<DocfillyView source={source} sourceType="md" options={{ copyCodeBlocks: true }} />`.
+React reflects changes to `options.copyCodeBlocks`. The web app enables it automatically.
+Import `docfilly/styles.css` for the header, scrolling, focus indicators, and theme styles.
+
+Each generated Markdown code block, including empty blocks, receives a separate header with
+a localized Copy button. The language label is the lowercased first fence-info token, including
+unknown languages, or absent when unspecified. Long labels are truncated and only the code
+body scrolls horizontally. Inline code, author-written HTML, plain text, and Markdown conversion
+fallbacks do not receive controls. With the option omitted or `false`, the existing DOM is preserved.
+
+Copying flushes pending form changes and writes the corresponding displayed `code.textContent`
+with `navigator.clipboard.writeText()`, preserving whitespace and normalized Markdown line
+endings. A block removed by a condition is not copied. Generated controls never enter
+`outputSource`, downloaded Markdown, or saved Docfilly source.
+
+Clipboard writing requires a secure context (HTTPS or a trusted local origin) and browser
+permission/API availability. The button shows a pending state and then success or failure for
+two seconds. Results are also announced through a polite live region. If writing fails, readers
+can still select code manually. No clipboard reads, network requests, or legacy copy fallback
+are used, and copy failures do not add document diagnostics. Labels follow the locale rules below.
 
 ### `DocfillyLocaleOptions` and `SupportedLocale`
 

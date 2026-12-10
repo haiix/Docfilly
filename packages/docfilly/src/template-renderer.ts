@@ -4,6 +4,7 @@ import type {
   IfCondition,
   TemplateNode,
   ValueTransform,
+  RenderObserver,
 } from "./template-types";
 import type { SupportedLocale } from "./types";
 
@@ -22,12 +23,18 @@ export function renderTemplate(
   reportDiagnostic: DiagnosticReporter | undefined,
   lineOffset: number,
   locale: SupportedLocale,
+  observe?: RenderObserver,
+  path = "",
 ): string {
   return nodes
-    .map((node) => {
-      if (node.type === "raw") return node.value;
+    .map((node, index) => {
+      const origin = `${path}/${index}`;
+      if (node.type === "raw") {
+        observe?.(node.value, origin);
+        return node.value;
+      }
       if (node.type === "text") {
-        return interpolate(
+        const text = interpolate(
           node.value,
           values,
           transform,
@@ -35,9 +42,20 @@ export function renderTemplate(
           lineOffset + node.line - 1,
           locale,
         );
+        observe?.(text, origin);
+        return text;
       }
       const branch = evaluateCondition(node.condition, values) ? node.thenNodes : node.elseNodes;
-      return renderTemplate(branch, values, transform, reportDiagnostic, lineOffset, locale);
+      return renderTemplate(
+        branch,
+        values,
+        transform,
+        reportDiagnostic,
+        lineOffset,
+        locale,
+        observe,
+        `${origin}/${branch === node.thenNodes ? "then" : "else"}`,
+      );
     })
     .join("");
 }
