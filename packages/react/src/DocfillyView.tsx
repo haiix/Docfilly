@@ -82,7 +82,7 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
 
   const debounceMs = options?.debounceMs;
   const locale = options?.locale;
-  const syntaxHighlighting = options?.syntaxHighlighting;
+  const syntaxHighlighting = options?.syntaxHighlighting ?? false;
   const initialValues = useStableInitialValues(options?.initialValues);
 
   useEffect(() => {
