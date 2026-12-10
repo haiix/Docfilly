@@ -5,3 +5,7 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+
+# Workbox still requests glob 11, which has no patched release for these advisories.
+overrides:
+  "workbox-build>glob": "14.0.6"
