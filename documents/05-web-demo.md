@@ -1,5 +1,15 @@
 # Web app
 
+Markdown fenced code blocks use syntax highlighting automatically. Supported languages and
+library opt-in configuration are listed in the [API reference](04-api-reference.md#docfillyoptions).
+Highlighting affects the preview only; downloaded Markdown and Docfilly sources remain plain source.
+
+Light and dark previews (JavaScript and JSON highlighted; plain text and author HTML unchanged):
+
+![Syntax highlighting in the light theme](images/syntax-highlighting-light.png)
+
+![Syntax highlighting in the dark theme](images/syntax-highlighting-dark.png)
+
 ## Overview
 
 `apps/web` is a local document viewer built with React, TypeScript, Vite, and

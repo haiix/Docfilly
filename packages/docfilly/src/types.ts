@@ -34,6 +34,7 @@ export type DocfillyFormItem =
   { kind: "variable"; variable: DocfillyVariable } | { kind: "description"; text: string };
 
 export interface DocfillyOptions extends DocfillyLocaleOptions {
+  syntaxHighlighting?: boolean;
   debounceMs?: number;
   initialValues?: DocfillyInitialValues;
 }

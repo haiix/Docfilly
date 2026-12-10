@@ -22,6 +22,65 @@ describe("DocfillyView", () => {
     vi.useRealTimers();
   });
 
+  it("passes syntax highlighting to core and reflects option changes", () => {
+    const source = "```js\nconst answer = 42;\n```";
+    const onRender = vi.fn<(state: DocfillyRenderState) => void>();
+    for (const syntaxHighlighting of [undefined, true, false, true]) {
+      act(() =>
+        root.render(
+          <DocfillyView
+            source={source}
+            sourceType="md"
+            options={{ syntaxHighlighting }}
+            onRender={onRender}
+          />,
+        ),
+      );
+      expect(container.querySelector(".hljs-keyword") !== null).toBe(syntaxHighlighting === true);
+      expect(container.querySelectorAll(".docfilly")).toHaveLength(1);
+      expect(onRender.mock.lastCall?.[0].outputSource).toBe(source);
+    }
+  });
+
+  it.each([
+    [undefined, false],
+    [false, undefined],
+  ])("preserves pending input when highlighting changes from %s to %s", (before, after) => {
+    vi.useFakeTimers();
+    const source = '#!docfilly\nname = Alice\n---\n```js\nconst name = "[[name]]";\n```';
+    const onRender = vi.fn<(state: DocfillyRenderState) => void>();
+    const render = (syntaxHighlighting: boolean | undefined): void => {
+      act(() =>
+        root.render(
+          <DocfillyView
+            source={source}
+            sourceType="md"
+            options={{ syntaxHighlighting }}
+            onRender={onRender}
+          />,
+        ),
+      );
+    };
+    render(before);
+    const input = container.querySelector<HTMLInputElement>('input[name="name"]');
+    if (input === null) throw new Error("Expected the generated input");
+    act(() => {
+      input.value = "Bob";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    render(after);
+    expect(container.querySelector('input[name="name"]')).toBe(input);
+    expect(input.value).toBe("Bob");
+    expect(onRender).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(container.querySelector("code")?.textContent).toBe('const name = "Bob";\n');
+    expect(container.querySelector(".hljs")).toBeNull();
+    expect(onRender.mock.lastCall?.[0].values.get("name")).toBe("Bob");
+  });
+
   it("renders the form and reports the initial and updated state", () => {
     vi.useFakeTimers();
     const onRender = vi.fn<(state: DocfillyRenderState) => void>();

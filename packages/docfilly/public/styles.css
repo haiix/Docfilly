@@ -9,6 +9,11 @@
   --docfilly-code-background: #eef1f5;
   --docfilly-code-block-color: #edf1f8;
   --docfilly-code-block-background: #172033;
+  --docfilly-syntax-keyword: #ffb4ab;
+  --docfilly-syntax-string: #b5e3a2;
+  --docfilly-syntax-number: #d4bfff;
+  --docfilly-syntax-title: #a4d8ff;
+  --docfilly-syntax-comment: #b0bac9;
   --docfilly-accent-color: #596cff;
   --docfilly-focus-ring-color: rgb(89 108 255 / 18%);
   --docfilly-spacing: 1.5rem;
@@ -42,6 +47,11 @@
     --docfilly-code-background: #2b374a;
     --docfilly-code-block-color: #f4f7fb;
     --docfilly-code-block-background: #0b1020;
+    --docfilly-syntax-keyword: #ff9bce;
+    --docfilly-syntax-string: #b4e6b9;
+    --docfilly-syntax-number: #cfb5ff;
+    --docfilly-syntax-title: #8edaff;
+    --docfilly-syntax-comment: #a3afc2;
 
     color-scheme: dark;
   }
@@ -58,6 +68,11 @@
   --docfilly-code-background: #eef1f5;
   --docfilly-code-block-color: #edf1f8;
   --docfilly-code-block-background: #172033;
+  --docfilly-syntax-keyword: #ffb4ab;
+  --docfilly-syntax-string: #b5e3a2;
+  --docfilly-syntax-number: #d4bfff;
+  --docfilly-syntax-title: #a4d8ff;
+  --docfilly-syntax-comment: #b0bac9;
 
   color-scheme: light;
 }
@@ -73,6 +88,11 @@
   --docfilly-code-background: #2b374a;
   --docfilly-code-block-color: #f4f7fb;
   --docfilly-code-block-background: #0b1020;
+  --docfilly-syntax-keyword: #ff9bce;
+  --docfilly-syntax-string: #b4e6b9;
+  --docfilly-syntax-number: #cfb5ff;
+  --docfilly-syntax-title: #8edaff;
+  --docfilly-syntax-comment: #a3afc2;
 
   color-scheme: dark;
 }
@@ -88,6 +108,11 @@
   --docfilly-code-background: #eef1f5;
   --docfilly-code-block-color: #edf1f8;
   --docfilly-code-block-background: #172033;
+  --docfilly-syntax-keyword: #ffb4ab;
+  --docfilly-syntax-string: #b5e3a2;
+  --docfilly-syntax-number: #d4bfff;
+  --docfilly-syntax-title: #a4d8ff;
+  --docfilly-syntax-comment: #b0bac9;
 
   color-scheme: light;
 }
@@ -103,6 +128,11 @@
   --docfilly-code-background: #2b374a;
   --docfilly-code-block-color: #f4f7fb;
   --docfilly-code-block-background: #0b1020;
+  --docfilly-syntax-keyword: #ff9bce;
+  --docfilly-syntax-string: #b4e6b9;
+  --docfilly-syntax-number: #cfb5ff;
+  --docfilly-syntax-title: #8edaff;
+  --docfilly-syntax-comment: #a3afc2;
 
   color-scheme: dark;
 }
@@ -273,4 +303,52 @@
     grid-column: 1 / -1;
     border-left: 0;
   }
+}
+
+/* Token colors apply only to Markdown blocks highlighted by Docfilly. */
+.docfilly .hljs .hljs-keyword,
+.docfilly .hljs .hljs-selector-tag,
+.docfilly .hljs .hljs-tag,
+.docfilly .hljs .hljs-meta {
+  color: var(--docfilly-syntax-keyword);
+}
+
+.docfilly .hljs .hljs-string,
+.docfilly .hljs .hljs-regexp,
+.docfilly .hljs .hljs-addition {
+  color: var(--docfilly-syntax-string);
+}
+
+.docfilly .hljs .hljs-number,
+.docfilly .hljs .hljs-literal,
+.docfilly .hljs .hljs-attr,
+.docfilly .hljs .hljs-template-variable,
+.docfilly .hljs .hljs-variable,
+.docfilly .hljs .hljs-deletion {
+  color: var(--docfilly-syntax-number);
+}
+
+.docfilly .hljs .hljs-title,
+.docfilly .hljs .hljs-name,
+.docfilly .hljs .hljs-section,
+.docfilly .hljs .hljs-selector-class,
+.docfilly .hljs .hljs-selector-id,
+.docfilly .hljs .hljs-attribute,
+.docfilly .hljs .hljs-built_in,
+.docfilly .hljs .hljs-type,
+.docfilly .hljs .hljs-symbol,
+.docfilly .hljs .hljs-link {
+  color: var(--docfilly-syntax-title);
+}
+
+.docfilly .hljs .hljs-comment,
+.docfilly .hljs .hljs-quote {
+  color: var(--docfilly-syntax-comment);
+}
+
+.docfilly .hljs .hljs-emphasis {
+  font-style: italic;
+}
+.docfilly .hljs .hljs-strong {
+  font-weight: bold;
 }
