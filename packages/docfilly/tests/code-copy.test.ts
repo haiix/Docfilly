@@ -238,6 +238,44 @@ describe("code block copying", () => {
     expect(writeText.mock.calls.map(([text]) => text)).toEqual(["one\n", "two\n", "three\n"]);
   });
 
+  it("copies a blank-line block after the preceding conditional block disappears", async () => {
+    const view = create(
+      "#!docfilly\nshow = [x]\n---\n[[#if show]]\n```\nfirst\n```\n[[#endif]]\n\n```\n\n```",
+      "md",
+      { copyCodeBlocks: true },
+    );
+    const button = buttons(view)[1];
+    const expected = view.output.querySelectorAll("code")[1].textContent;
+    const input = view.form.querySelector("input")!;
+    input.checked = false;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    button.click();
+    await tick();
+    expect(buttons(view)).toHaveLength(1);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(expected);
+    expect(writeText).toHaveBeenLastCalledWith(view.output.querySelector("code")!.textContent);
+  });
+
+  it("initializes many generated blocks with one output-wide query", async () => {
+    const view = create(
+      Array.from({ length: 100 }, (_, index) => fence(`block ${index}`)).join("\n\n"),
+      "md",
+      { copyCodeBlocks: true },
+    );
+    const queryOne = vi.spyOn(view.output, "querySelector");
+    const queryAll = vi.spyOn(view.output, "querySelectorAll");
+    view.render();
+    expect(queryOne).not.toHaveBeenCalled();
+    expect(queryAll).toHaveBeenCalledExactlyOnceWith("pre[data-docfilly-copy]");
+    const controls = buttons(view);
+    expect(controls).toHaveLength(100);
+    for (const index of [0, 50, 99]) {
+      controls[index].click();
+      await tick();
+      expect(writeText).toHaveBeenLastCalledWith(`block ${index}\n`);
+    }
+  });
+
   it.each(["render", "destroy"] as const)(
     "invalidates pending promises and removes listeners on %s",
     async (action) => {

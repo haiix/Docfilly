@@ -18,8 +18,12 @@ export class CodeCopyControls {
     flush: (origin: string, focused: boolean) => void,
   ) {
     const messages = copyMessages[locale];
+    const preByMarker = new Map<string, HTMLElement>();
+    for (const pre of output.querySelectorAll<HTMLElement>("pre[data-docfilly-copy]")) {
+      preByMarker.set(pre.dataset.docfillyCopy!, pre);
+    }
     for (const block of blocks) {
-      const pre = output.querySelector<HTMLElement>(`pre[data-docfilly-copy="${block.marker}"]`);
+      const pre = preByMarker.get(block.marker);
       const code = pre?.querySelector<HTMLElement>("code");
       if (!pre || !code) continue;
       pre.removeAttribute("data-docfilly-copy");
