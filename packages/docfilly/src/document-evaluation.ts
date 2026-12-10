@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
 import { marked, Renderer } from "marked";
 import { diagnosticMessage } from "./messages";
+import { highlightCodeBlock } from "./syntax-highlighting";
 import { escapeHtml, type CompiledTemplate } from "./template";
 import type { DocfillyDiagnostic, DocfillySourceType, SupportedLocale } from "./types";
 
@@ -14,6 +15,7 @@ export interface DocumentEvaluationResult {
 }
 
 interface DocumentEvaluationInput {
+  syntaxHighlighting?: boolean;
   compiledTemplate: CompiledTemplate;
   values: ReadonlyMap<string, string>;
   sourceType: DocfillySourceType;
@@ -22,22 +24,23 @@ interface DocumentEvaluationInput {
 }
 
 interface DocumentEvaluationDependencies {
-  markdownToSafeHtml(source: string): string;
+  markdownToSafeHtml(source: string, syntaxHighlighting?: boolean): string;
 }
 
-const markdownRenderer = new Renderer();
-const renderMarkdownLink = markdownRenderer.link.bind(markdownRenderer);
-
-markdownRenderer.link = function (token) {
-  const html = renderMarkdownLink(token);
-  if (!/^(?:https?:)?\/\//i.test(token.href)) return html;
-
-  return html.replace("<a ", '<a target="_blank" rel="noopener noreferrer" ');
-};
-
 const defaultDependencies: DocumentEvaluationDependencies = {
-  markdownToSafeHtml: (source) => {
-    const html = marked.parse(source, { async: false, renderer: markdownRenderer });
+  markdownToSafeHtml: (source, syntaxHighlighting) => {
+    const renderer = new Renderer();
+    const renderMarkdownLink = renderer.link.bind(renderer);
+    renderer.link = (token) => {
+      const html = renderMarkdownLink(token);
+      if (!/^(?:https?:)?\/\//i.test(token.href)) return html;
+      return html.replace("<a ", '<a target="_blank" rel="noopener noreferrer" ');
+    };
+    if (syntaxHighlighting) {
+      const renderCode = renderer.code.bind(renderer);
+      renderer.code = (token) => highlightCodeBlock(token) ?? renderCode(token);
+    }
+    const html = marked.parse(source, { async: false, renderer });
     return DOMPurify.sanitize(html, { ADD_ATTR: ["target"] });
   },
 };
@@ -65,7 +68,10 @@ export function evaluateDocument(
     const safeTemplate = input.compiledTemplate.render(input.values, escapeHtml);
     return {
       outputSource,
-      payload: { kind: "html", html: dependencies.markdownToSafeHtml(safeTemplate) },
+      payload: {
+        kind: "html",
+        html: dependencies.markdownToSafeHtml(safeTemplate, input.syntaxHighlighting),
+      },
       diagnostics,
     };
   } catch {

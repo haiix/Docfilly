@@ -272,6 +272,7 @@ type DocfillySourceType = "md" | "text";
 
 ```ts
 interface DocfillyOptions extends DocfillyLocaleOptions {
+  syntaxHighlighting?: boolean;
   debounceMs?: number;
   initialValues?: ReadonlyMap<string, string>;
 }
@@ -280,8 +281,28 @@ interface DocfillyOptions extends DocfillyLocaleOptions {
 - `locale`: diagnostic language tag. `en` and `ja` are supported and regional tags are
   normalized. If omitted, the browser language is used; outside a browser, English is used.
 - `debounceMs`: delay between form interaction and rendering; defaults to 200 milliseconds.
+- `syntaxHighlighting`: opt-in syntax highlighting for Markdown fenced code blocks; defaults
+  to `false`. Applies to both `createDocfilly` and `new Docfilly`. Import `docfilly/styles.css`
+  to apply the token colors. The React adapter accepts the same option and reflects changes.
 - `initialValues`: a Map of variable names to serialized values for the initial view. The Map
   returned by the `values` getter can be passed directly to a later instance.
+
+Enable highlighting with `createDocfilly(source, "md", { syntaxHighlighting: true })` or
+`<DocfillyView source={source} sourceType="md" options={{ syntaxHighlighting: true }} />`.
+The web app enables it automatically without an additional setting.
+
+Supported fence languages and aliases are `javascript` / `js`, `typescript` / `ts`, `json`,
+`html` / `xml`, `css`, `bash` / `sh` / `shell`, `python` / `py`, `yaml` / `yml`,
+`markdown` / `md`, and `sql`. Only the first whitespace-separated token of the fence info
+string is used, case-insensitively. Languages are bundled locally; no CDN or runtime fetch is used.
+Unspecified or unsupported languages, including `text`, `txt`, and `plaintext`, stay uncolored;
+there is no automatic language detection. A failed block falls back to ordinary code rendering.
+
+Inline code, indented code blocks, author-written HTML, plain-text documents, and Markdown
+conversion fallbacks are not highlighted. Form values and conditions update the highlighted
+preview, while `outputSource` and saved Markdown/Docfilly sources remain free of highlight markup.
+Colors follow the system theme or `data-docfilly-theme` overrides without reloading; code
+backgrounds use the existing stylesheet variables. Highlighting adds no header or copy button.
 
 ### `DocfillyLocaleOptions` and `SupportedLocale`
 

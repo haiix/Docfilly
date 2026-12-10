@@ -22,6 +22,26 @@ describe("DocfillyView", () => {
     vi.useRealTimers();
   });
 
+  it("passes syntax highlighting to core and reflects option changes", () => {
+    const source = "```js\nconst answer = 42;\n```";
+    const onRender = vi.fn<(state: DocfillyRenderState) => void>();
+    for (const syntaxHighlighting of [undefined, true, false, true]) {
+      act(() =>
+        root.render(
+          <DocfillyView
+            source={source}
+            sourceType="md"
+            options={{ syntaxHighlighting }}
+            onRender={onRender}
+          />,
+        ),
+      );
+      expect(container.querySelector(".hljs-keyword") !== null).toBe(syntaxHighlighting === true);
+      expect(container.querySelectorAll(".docfilly")).toHaveLength(1);
+      expect(onRender.mock.lastCall?.[0].outputSource).toBe(source);
+    }
+  });
+
   it("renders the form and reports the initial and updated state", () => {
     vi.useFakeTimers();
     const onRender = vi.fn<(state: DocfillyRenderState) => void>();

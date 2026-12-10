@@ -24,6 +24,7 @@ export class Docfilly {
 
   private readonly compiledTemplate: CompiledTemplate;
   private readonly debounceMs: number;
+  private readonly syntaxHighlighting: boolean;
   private readonly locale: SupportedLocale;
   private readonly parseDiagnostics: readonly DocfillyDiagnostic[];
   private readonly diagnosticList: DocfillyDiagnostic[];
@@ -47,6 +48,7 @@ export class Docfilly {
     this.diagnosticList = [...this.parseDiagnostics];
     this.sourceType = sourceType;
     this.debounceMs = options.debounceMs ?? 200;
+    this.syntaxHighlighting = options.syntaxHighlighting ?? false;
 
     this.element = document.createElement("div");
     this.element.className = "docfilly";
@@ -133,6 +135,7 @@ export class Docfilly {
     }
 
     const result = evaluateDocument({
+      syntaxHighlighting: this.syntaxHighlighting,
       compiledTemplate: this.compiledTemplate,
       values: this.values,
       sourceType: this.sourceType,

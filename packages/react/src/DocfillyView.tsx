@@ -82,13 +82,19 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
 
   const debounceMs = options?.debounceMs;
   const locale = options?.locale;
+  const syntaxHighlighting = options?.syntaxHighlighting;
   const initialValues = useStableInitialValues(options?.initialValues);
 
   useEffect(() => {
     const container = containerRef.current;
     if (container === null) return;
 
-    const view = createDocfilly(source, sourceType, { debounceMs, initialValues, locale });
+    const view = createDocfilly(source, sourceType, {
+      debounceMs,
+      initialValues,
+      locale,
+      syntaxHighlighting,
+    });
     viewRef.current = view;
     const notify = (): void => {
       onRenderRef.current?.({
@@ -108,7 +114,7 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
       if (viewRef.current === view) viewRef.current = null;
       view.destroy();
     };
-  }, [source, sourceType, debounceMs, initialValues, locale]);
+  }, [source, sourceType, debounceMs, initialValues, locale, syntaxHighlighting]);
 
   return <div {...containerProps} ref={containerRef} />;
 });
