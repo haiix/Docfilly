@@ -163,7 +163,8 @@ import "docfilly/styles.css";
 ```
 
 `DocfillyView` creates a Docfilly instance when mounted and recreates it when the contents of
-`source`, `sourceType`, `options.locale`, `options.debounceMs`, `options.syntaxHighlighting`, or `options.initialValues`
+`source`, `sourceType`, `options.locale`, `options.debounceMs`, `options.syntaxHighlighting`,
+`options.copyCodeBlocks`, or `options.initialValues`
 change. It destroys the instance when unmounted. `onRender` runs after the initial render and
 after each form-driven update. Changing only the callback, or passing a new `initialValues` Map
 with the same contents, preserves the current form state. Diagnostics default to English; pass

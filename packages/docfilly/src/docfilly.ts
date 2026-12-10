@@ -1,4 +1,5 @@
 import { createControl } from "./controls";
+import { CodeCopyControls } from "./code-copy";
 import { evaluateDocument } from "./document-evaluation";
 import { resolveLocale } from "./messages";
 import { parseDocfillyDocument } from "./parser";
@@ -25,6 +26,8 @@ export class Docfilly {
   private readonly compiledTemplate: CompiledTemplate;
   private readonly debounceMs: number;
   private readonly syntaxHighlighting: boolean;
+  private readonly copyCodeBlocks: boolean;
+  private codeCopyControls: CodeCopyControls | undefined;
   private readonly locale: SupportedLocale;
   private readonly parseDiagnostics: readonly DocfillyDiagnostic[];
   private readonly diagnosticList: DocfillyDiagnostic[];
@@ -49,6 +52,7 @@ export class Docfilly {
     this.sourceType = sourceType;
     this.debounceMs = options.debounceMs ?? 200;
     this.syntaxHighlighting = options.syntaxHighlighting ?? false;
+    this.copyCodeBlocks = options.copyCodeBlocks ?? false;
 
     this.element = document.createElement("div");
     this.element.className = "docfilly";
@@ -136,6 +140,7 @@ export class Docfilly {
 
     const result = evaluateDocument({
       syntaxHighlighting: this.syntaxHighlighting,
+      copyCodeBlocks: this.copyCodeBlocks,
       compiledTemplate: this.compiledTemplate,
       values: this.values,
       sourceType: this.sourceType,
@@ -145,9 +150,22 @@ export class Docfilly {
     this._outputSource = result.outputSource;
     this.diagnosticList.splice(0, this.diagnosticList.length, ...result.diagnostics);
 
+    this.codeCopyControls?.destroy();
+    this.codeCopyControls = undefined;
     if (result.payload.kind === "html") {
       this.output.innerHTML = result.payload.html;
       this.output.classList.remove("docfilly__output--fallback");
+      if (result.payload.codeBlocks) {
+        this.codeCopyControls = new CodeCopyControls(
+          this.output,
+          result.payload.codeBlocks,
+          this.locale,
+          (origin, focused) => {
+            this.flush();
+            this.codeCopyControls?.copy(origin, focused);
+          },
+        );
+      }
     } else {
       this.output.textContent = result.payload.text;
       this.output.classList.toggle("docfilly__output--fallback", result.payload.fallback);
@@ -174,6 +192,8 @@ export class Docfilly {
    * Removes event listeners, cancels pending work, and detaches the view.
    */
   destroy(): void {
+    this.codeCopyControls?.destroy();
+    this.codeCopyControls = undefined;
     if (this.debounceTimer !== undefined) {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = undefined;

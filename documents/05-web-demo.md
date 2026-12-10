@@ -1,5 +1,14 @@
 # Web app
 
+Markdown fenced and indented code blocks include a Copy button above the code body. Copying
+uses the latest form values and requires browser Clipboard API access in a secure context.
+If copying fails, select the code manually. This feature is always enabled in the web app.
+
+At 320px, language labels truncate while the Copy button stays above the scrolling code body:
+
+![Copy controls in the light theme at 320px](images/code-copy-light-320.png)
+![Copy controls in the dark theme at 320px](images/code-copy-dark-320.png)
+
 Markdown fenced code blocks use syntax highlighting automatically. Supported languages and
 library opt-in configuration are listed in the [API reference](04-api-reference.md#docfillyoptions).
 Highlighting affects the preview only; downloaded Markdown and Docfilly sources remain plain source.

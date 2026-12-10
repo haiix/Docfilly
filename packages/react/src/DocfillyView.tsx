@@ -83,6 +83,7 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
   const debounceMs = options?.debounceMs;
   const locale = options?.locale;
   const syntaxHighlighting = options?.syntaxHighlighting ?? false;
+  const copyCodeBlocks = options?.copyCodeBlocks ?? false;
   const initialValues = useStableInitialValues(options?.initialValues);
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
       initialValues,
       locale,
       syntaxHighlighting,
+      copyCodeBlocks,
     });
     viewRef.current = view;
     const notify = (): void => {
@@ -114,7 +116,7 @@ export const DocfillyView = forwardRef<DocfillyViewHandle, DocfillyViewProps>(fu
       if (viewRef.current === view) viewRef.current = null;
       view.destroy();
     };
-  }, [source, sourceType, debounceMs, initialValues, locale, syntaxHighlighting]);
+  }, [source, sourceType, debounceMs, initialValues, locale, syntaxHighlighting, copyCodeBlocks]);
 
   return <div {...containerProps} ref={containerRef} />;
 });

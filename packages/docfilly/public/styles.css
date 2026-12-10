@@ -352,3 +352,63 @@
 .docfilly .hljs .hljs-strong {
   font-weight: bold;
 }
+
+/* Copy controls stay outside the horizontally scrolling code body. */
+.docfilly .docfilly__code-block {
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 1em;
+  border-radius: 0.5rem;
+  color: var(--docfilly-code-block-color);
+  background: var(--docfilly-code-block-background);
+}
+
+.docfilly .docfilly__code-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--docfilly-border-color);
+}
+
+.docfilly .docfilly__code-language {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docfilly .docfilly__code-copy {
+  flex: 0 0 auto;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--docfilly-border-color);
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.docfilly .docfilly__code-copy:focus-visible {
+  outline: 3px solid var(--docfilly-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.docfilly .docfilly__code-block pre {
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.docfilly .docfilly__code-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

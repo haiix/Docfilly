@@ -20,6 +20,49 @@ describe("DocfillyView", () => {
     act(() => root.unmount());
     container.remove();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("passes copy controls to core and updates options and documents without stale results", async () => {
+    vi.stubGlobal("isSecureContext", true);
+    let resolve!: () => void;
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done;
+        }),
+    );
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const source = "```js\nconst answer = 42;\n```";
+    for (const copyCodeBlocks of [undefined, false, true, false, true]) {
+      act(() =>
+        root.render(<DocfillyView source={source} sourceType="md" options={{ copyCodeBlocks }} />),
+      );
+      expect(container.querySelectorAll(".docfilly__code-copy")).toHaveLength(
+        copyCodeBlocks ? 1 : 0,
+      );
+    }
+    const oldButton = container.querySelector<HTMLButtonElement>("button")!;
+    act(() => oldButton.click());
+    expect(writeText).toHaveBeenCalledWith("const answer = 42;\n");
+    act(() =>
+      root.render(
+        <DocfillyView
+          source={"```\nsecond\n```"}
+          sourceType="md"
+          options={{ copyCodeBlocks: true, locale: "en" }}
+        />,
+      ),
+    );
+    await act(async () => {
+      resolve();
+      await Promise.resolve();
+    });
+    expect(container.querySelectorAll(".docfilly__code-copy")).toHaveLength(1);
+    expect(container.querySelector("button")?.textContent).toBe("Copy");
+    expect(oldButton.textContent).toMatch(/Copying|コピー中/);
+    oldButton.click();
+    expect(writeText).toHaveBeenCalledOnce();
   });
 
   it("passes syntax highlighting to core and reflects option changes", () => {

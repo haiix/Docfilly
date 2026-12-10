@@ -2,6 +2,8 @@ import type { DocfillyDiagnostic } from "./types";
 
 export type DiagnosticReporter = (diagnostic: DocfillyDiagnostic) => void;
 export type ValueTransform = (value: string) => string;
+/** Receives rendered chunks with a stable template-tree path, including the selected branch. */
+export type RenderObserver = (text: string, origin: string) => void;
 
 export interface TextNode {
   type: "text";

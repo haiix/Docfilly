@@ -35,6 +35,7 @@ export type DocfillyFormItem =
 
 export interface DocfillyOptions extends DocfillyLocaleOptions {
   syntaxHighlighting?: boolean;
+  copyCodeBlocks?: boolean;
   debounceMs?: number;
   initialValues?: DocfillyInitialValues;
 }

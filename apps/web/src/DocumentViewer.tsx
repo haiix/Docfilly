@@ -106,7 +106,7 @@ export const DocumentViewer = forwardRef<DocumentViewerHandle, DocumentViewerPro
         ref={viewRef}
         source={source}
         sourceType={sourceType}
-        options={{ initialValues, locale, syntaxHighlighting: true }}
+        options={{ initialValues, locale, syntaxHighlighting: true, copyCodeBlocks: true }}
         onRender={handleRender}
         onInput={handleInput}
       />

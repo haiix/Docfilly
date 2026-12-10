@@ -1,7 +1,7 @@
 import { MAX_IF_NESTING_DEPTH, parseTemplate } from "./template-parser";
 import { renderTemplate } from "./template-renderer";
 import { tokenizeTemplate } from "./template-tokenizer";
-import type { DiagnosticReporter, ValueTransform } from "./template-types";
+import type { DiagnosticReporter, RenderObserver, ValueTransform } from "./template-types";
 import type { DocfillyDiagnostic, DocfillyVariable, SupportedLocale } from "./types";
 
 export { escapeHtml, interpolate } from "./template-interpolation";
@@ -13,6 +13,7 @@ export interface CompiledTemplate {
     values: ReadonlyMap<string, string>,
     transform?: ValueTransform,
     reportDiagnostic?: DiagnosticReporter,
+    observe?: RenderObserver,
   ): string;
 }
 
@@ -24,12 +25,27 @@ export function compileTemplate(
   enabled = true,
   locale: SupportedLocale = "en",
 ): CompiledTemplate {
-  if (!enabled) return { diagnostics: [], render: () => template };
+  if (!enabled)
+    return {
+      diagnostics: [],
+      render: (_values, _transform, _report, observe) => {
+        observe?.(template, "source");
+        return template;
+      },
+    };
 
   const parsed = parseTemplate(template, tokenizeTemplate(template), variables, lineOffset, locale);
   return {
     diagnostics: parsed.diagnostics,
-    render: (values, transform = (value) => value, reportDiagnostic) =>
-      renderTemplate(parsed.nodes, values, transform, reportDiagnostic, lineOffset, locale),
+    render: (values, transform = (value) => value, reportDiagnostic, observe) =>
+      renderTemplate(
+        parsed.nodes,
+        values,
+        transform,
+        reportDiagnostic,
+        lineOffset,
+        locale,
+        observe,
+      ),
   };
 }
