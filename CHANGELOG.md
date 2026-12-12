@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/haiix/Docfilly/compare/v0.4.0...v0.5.0) (2026-12-12)
+
+
+### Added
+
+* add opt-in code block copy controls ([#190](https://github.com/haiix/Docfilly/issues/190)) ([513cc50](https://github.com/haiix/Docfilly/commit/513cc500505812cc72805cec128498c2bb81bbf1))
+* add opt-in Markdown syntax highlighting ([#189](https://github.com/haiix/Docfilly/issues/189)) ([73d06dc](https://github.com/haiix/Docfilly/commit/73d06dce86943300b7249e272fea2cea9e708eed))
+
+
+### Changed
+
+* simplify duplicated parsing and viewer code ([#191](https://github.com/haiix/Docfilly/issues/191)) ([2ffaab3](https://github.com/haiix/Docfilly/commit/2ffaab34acc7c29e6699cfec33de6bd9b79df1b8))
+
 ## [0.4.0](https://github.com/haiix/Docfilly/compare/v0.3.0...v0.4.0) (2026-10-09)
 
 
